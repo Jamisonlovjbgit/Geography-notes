@@ -1,0 +1,1 @@
+{ "name": "Geography Notes", "short_name": "Geo Notes", "start_url": "/", "display": "fullscreen", "orientation": "any", "background_color": "#cfe0e0", "theme_color": "#f5f0e4", "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }] }
