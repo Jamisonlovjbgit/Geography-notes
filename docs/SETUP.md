@@ -31,7 +31,7 @@ To replace the ticket secret, update that row, then `GN_TICKET_SECRET`, then res
 
 ## Deployment
 
-One Node process serves the built client, `/play` and `/hub` (WebSockets) and `/healthz`. Any host that runs Node and keeps WebSockets open will do.
+One Node process serves the built client, `/play` and `/hub` (WebSockets) and `/healthz`. Any host that runs Node and keeps WebSockets open will do. To run the server yourself in Docker, follow the [self-hosting guide](SELF_HOSTING.md).
 
 ```sh
 npm ci && npm run build
