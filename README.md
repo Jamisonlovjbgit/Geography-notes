@@ -1,6 +1,6 @@
 # Geography Notes
 
-A first-person world in the browser where every tab is an island you can write on, build on, program and share.
+A first-person world in the browser where every tab is an island you can write on, build on, program and share, with clubs to talk in by text or voice.
 
 ```sh
 npm install

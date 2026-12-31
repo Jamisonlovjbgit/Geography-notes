@@ -7,13 +7,14 @@ import { WebSocketServer, type WebSocket } from "ws";
 import { readConfig, type Config } from "./config.ts";
 import { readTicket } from "./tickets.ts";
 import { cleanPose, Room, type Member } from "./room.ts";
+import { acceptHub, Hub } from "./hub.ts";
 import { MAIN_ISLAND } from "../shared/world/config.ts";
-import { RATE, VERSION, type ClientMessage, type ServerMessage } from "../shared/net/protocol.ts";
+import { HUB, RATE, VERSION, type ClientMessage, type ServerMessage } from "../shared/net/protocol.ts";
 
 const DIST = join(import.meta.dirname, "../dist");
 const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".json": "application/json", ".webmanifest": "application/manifest+json" };
 type Handler = (req: IncomingMessage, res: ServerResponse) => void | Promise<void>;
-export interface GameServer { port: number; rooms: Map<string, Room>; close(): Promise<void> }
+export interface GameServer { port: number; rooms: Map<string, Room>; hub: Hub; close(): Promise<void> }
 
 export async function startServer(config: Config, options: { dev?: boolean; gateway?: (req: IncomingMessage, res: ServerResponse, path: string) => Promise<void>; loadMain?: () => Promise<{ id: string; by: string | null }[]> } = {}): Promise<GameServer> {
   const rooms = new Map<string, Room>(); let page: Handler = files;
@@ -29,7 +30,8 @@ export async function startServer(config: Config, options: { dev?: boolean; gate
   if (options.dev) { const { createServer: vite } = await import("vite"); const dev = await vite({ configFile: join(import.meta.dirname, "../vite.config.ts"), server: { middlewareMode: true, allowedHosts: true, hmr: { server: http, path: "/vite-hmr" } }, appType: "spa" }); page = (req, res) => dev.middlewares(req, res); http.on("close", () => void dev.close()); }
 
   const sockets = new WebSocketServer({ noServer: true, maxPayload: RATE.message, perMessageDeflate: false });
-  http.on("upgrade", (req, socket, head) => { if (req.url?.split("?")[0] !== "/play") return; const origin = req.headers.origin; if (config.origins.length && (!origin || !config.origins.includes(origin))) { socket.end("HTTP/1.1 403 Forbidden\r\n\r\n"); return; } sockets.handleUpgrade(req, socket, head, (ws) => accept(ws)); });
+  const hub = new Hub(), hubSockets = new WebSocketServer({ noServer: true, maxPayload: HUB.message, perMessageDeflate: false });
+  http.on("upgrade", (req, socket, head) => { const path = req.url?.split("?")[0]; if (path !== "/play" && path !== "/hub") return; const origin = req.headers.origin; if (config.origins.length && (!origin || !config.origins.includes(origin))) { socket.end("HTTP/1.1 403 Forbidden\r\n\r\n"); return; } if (path === "/hub") hubSockets.handleUpgrade(req, socket, head, (ws) => acceptHub(ws, hub, config.ticketSecret)); else sockets.handleUpgrade(req, socket, head, (ws) => accept(ws)); });
 
   let mainOwners: Promise<void> | null = null;
   function accept(ws: WebSocket): void {
@@ -52,10 +54,10 @@ export async function startServer(config: Config, options: { dev?: boolean; gate
     ws.on("close", () => { clearTimeout(timer); clearInterval(beat); if (member && room) { room.leave(member); if (!room.members.size) setTimeout(() => { if (!room!.members.size && rooms.get(room!.island) === room) rooms.delete(room!.island); }, 60_000).unref(); } });
   }
   const owners = new Map<string, string | null>();
-  let n = 0; const loop = setInterval(() => { n++; for (const r of rooms.values()) if (r.members.size) r.tick(n); }, 1000 / RATE.move);
+  let n = 0; const loop = setInterval(() => { n++; for (const r of rooms.values()) if (r.members.size) r.tick(n); if (n % 15 === 0) hub.sweep(); }, 1000 / RATE.move);
   await new Promise<void>((ok, no) => { http.once("error", no); http.listen(config.port, "0.0.0.0", ok); });
   const address = http.address(), port = typeof address === "object" && address ? address.port : config.port;
-  return { port, rooms, close: async () => { clearInterval(loop); for (const r of rooms.values()) r.all({ t: "bye", reason: "restart" }); for (const c of sockets.clients) c.close(); http.closeAllConnections(); await new Promise<void>((ok) => http.close(() => ok())); } };
+  return { port, rooms, hub, close: async () => { clearInterval(loop); hub.close(); for (const r of rooms.values()) r.all({ t: "bye", reason: "restart" }); for (const c of [...sockets.clients, ...hubSockets.clients]) c.close(); http.closeAllConnections(); await new Promise<void>((ok) => http.close(() => ok())); } };
 }
 
 async function files(req: IncomingMessage, res: ServerResponse): Promise<void> {

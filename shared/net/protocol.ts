@@ -37,3 +37,21 @@ export type ServerMessage =
   | { t: "host"; id: number } | { t: "use"; id: string; by: number } | { t: "script"; m: RuntimeMessage[] } | { t: "restart"; id: string }
   | { t: "signal"; from: number; data: unknown } | { t: "voice"; id: number; on: boolean } | { t: "pong"; n: number; now: number }
   | { t: "refused"; what: string; reason: string } | { t: "bye"; reason: "full" | "ticket" | "elsewhere" | "version" | "flood" | "restart" };
+
+/**
+ * The hub: who is around, who is typing, who is in a voice channel, and nudges to fetch something new.
+ * It never carries what people write. Everyone fetches that from the database, which checks membership.
+ */
+export const HUB = { voice: 12, message: 40_000, bytesPer10s: 1_500_000, nudgesPer10s: 40, perUser: 4 } as const;
+export interface Speaker { id: number; user: string; name: string; club: string; channel: string; muted: boolean; deaf: boolean }
+export type Nudge = "message" | "change" | "club";
+export type HubClientMessage =
+  | { t: "join"; v: number; ticket: string } | { t: "ticket"; ticket: string } | { t: "ping" }
+  | { t: "typing"; club: string; channel: string } | { t: "nudge"; what: Nudge; club: string; channel: string | null; id: number | null }
+  | { t: "direct"; to: string } | { t: "recheck"; club: string; user: string }
+  | { t: "speak"; club: string; channel: string; muted: boolean; deaf: boolean } | { t: "quiet" } | { t: "signal"; to: number; data: unknown };
+export type HubServerMessage =
+  | { t: "welcome"; id: number; online: string[]; speakers: Speaker[] } | { t: "online"; user: string; on: boolean } | { t: "pong" }
+  | { t: "typing"; club: string; channel: string; user: string } | { t: "nudge"; what: Nudge; club: string; channel: string | null; id: number | null } | { t: "direct"; from: string }
+  | { t: "speaker"; speaker: Speaker } | { t: "quiet"; id: number } | { t: "signal"; from: number; data: unknown } | { t: "recheck" }
+  | { t: "refused"; reason: string } | { t: "bye"; reason: "ticket" | "version" | "flood" | "restart" | "elsewhere" };

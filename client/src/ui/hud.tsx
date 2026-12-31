@@ -7,6 +7,7 @@ import { keyName, keyOf, type Action } from "../core/input.ts";
 import { BIOME_STYLE, MAIN_ISLAND, type Biome } from "../../../shared/world/config.ts";
 import { talkers, voiceOn } from "../core/voice.ts";
 import { Button, Icon } from "./kit.tsx";
+import * as C from "../core/clubs.ts";
 import { placing } from "../editor/editor.ts";
 import { kindOf } from "../../../shared/world/catalog.ts";
 
@@ -22,9 +23,11 @@ export function Tabs({ g }: { g: Game }) {
     <div class={`tab home ${here?.main ? "on" : ""}`} style={{ "--c": "#b98525" }}><button class="name" onClick={() => here?.main || g.enter(MAIN_ISLAND)}>Main island</button></div>
     {open.map((i) => <div key={i.id} class={`tab ${here?.id === i.id ? "on" : ""}`} style={{ "--c": BIOME_STYLE[(i.config?.biome ?? "meadow") as Biome]?.high ?? "#2c6a66" }}>{naming === i.id ? <input value={i.name} maxLength={48} ref={(el) => el?.focus()} onBlur={(e) => done(i.id, e.currentTarget.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") rename(null); }} /> : <button class="name" title={i.role === "owner" || i.role === "coowner" ? `${i.name}. Double-click to rename` : `${i.name}, by ${i.owner_name}`} onClick={() => here?.id === i.id || g.enter(i.id)} onDblClick={() => (i.role === "owner" || i.role === "coowner") && rename(i.id)}>{i.name}</button>}<button class="shut" aria-label={`Close ${i.name}`} onClick={() => close(i.id)}><Icon n="x" size={14} /></button></div>)}
     {visiting && <div class="tab on"><button class="name">{visiting.name}</button></div>}</div>
-    <Button icon="plus" title={`New tab (${keyName(keyOf("tab"))})`} onClick={() => g.show("create")} /><Status /><Button icon="menu" title={`Menu (${keyName(keyOf("menu"))})`} onClick={() => g.show("menu")} />
+    <Button icon="plus" title={`New tab (${keyName(keyOf("tab"))})`} onClick={() => g.show("create")} /><Status /><InVoice g={g} />{S.profile.value && <button class="btn only clubs-tab" title={`Clubs (${keyName(keyOf("clubs"))})`} aria-label={`Clubs${C.waiting.value ? `, ${C.waiting.value} waiting` : ""}`} onClick={() => g.show("clubs")}><Icon n="club" />{C.waiting.value > 0 ? <i class="badge">{C.waiting.value > 99 ? "99+" : C.waiting.value}</i> : C.news.value && <i class="badge dot" />}</button>}<Button icon="menu" title={`Menu (${keyName(keyOf("menu"))})`} onClick={() => g.show("menu")} />
   </nav>;
 }
+/** Club voice goes on while you walk about, so it can be muted and left from here too. */
+function InVoice({ g }: { g: Game }) { const v = C.voiceAt.value; if (!v) return null; const h = C.clubs.value.find((c) => c.id === v.club)?.channels.find((x) => x.id === v.channel), n = C.speakers.value.filter((s) => s.channel === v.channel).length, off = C.muted.value || C.deaf.value, mic = off ? "Turn your microphone on" : "Mute your microphone"; return <div class="state voice"><button class="link" onClick={() => { C.go(v.club); g.show("clubs"); }}>{h?.name ?? "Voice"}, {n}</button><button title={mic} aria-label={mic} onClick={() => C.setMuted(!off)}><Icon n={off ? "micOff" : "mic"} size={16} /></button><button title="Leave voice" aria-label="Leave voice" onClick={C.leaveVoice}><Icon n="x" size={16} /></button></div>; }
 function Status() { const l = S.link.value, s = S.save.value, n = [...S.peers.value.values()].filter((p) => !p.sim).length, sim = S.peers.value.size - n; const bad = l === "lost" || s === "failed", others = n; return <div class={`state ${bad ? "bad" : ""}`} role="status">{l === "lost" ? <><Icon n="wifi" size={15} /> Reconnecting</> : s === "failed" ? "Not saved yet" : s === "saving" ? "Saving" : s === "waiting" ? "Editing" : S.canBuild.value && !S.here.value?.main ? "Saved" : null}<span>{l === "live" ? `${others ? `${others + 1} people here` : "Just you here"}${sim ? `, ${sim} simulated` : ""}` : l === "joining" ? "Connecting" : ""}</span>{voiceOn.value && <Icon n="mic" size={15} />}{!voiceOn.value && talkers.value.size > 0 && <Icon n="micOff" size={15} />}</div>; }
 
 export function Hud({ g }: { g: Game }) {

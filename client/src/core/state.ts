@@ -9,7 +9,7 @@ export interface Profile { id: string; name: string; look: Look; bio: string; ph
 export interface Island { id: string; name: string; visit: "private" | "friends" | "public"; config: IslandConfig; role: Role; owner: string; owner_name: string; open: boolean; position: number | null; objects: number; updated_at: string; removed_at: string | null; thumb: string | null }
 export interface Here { id: string; name: string; main: boolean; rank: number; owner: string | null; ownerName: string | null; moderator: boolean }
 export interface ChatLine { id: number; name: string; text: string; user: string | null; kind: "chat" | "near" | "note"; at: number }
-export type Panel = null | "menu" | "settings" | "create" | "islands" | "explore" | "people" | "map" | "journal" | "library" | "share" | "history" | "profile" | "studio" | "text" | "dev" | "account" | "emote" | "photo" | "help";
+export type Panel = null | "menu" | "settings" | "create" | "islands" | "explore" | "people" | "map" | "journal" | "library" | "share" | "history" | "profile" | "studio" | "text" | "dev" | "account" | "emote" | "photo" | "help" | "clubs";
 export interface Settings { sensitivity: number; invert: boolean; fov: number; bob: boolean; quality: "low" | "medium" | "high"; volume: number; effects: number; ambience: number; uiScale: number; contrast: boolean; motion: boolean; shelfSide: "left" | "right"; shelfWide: number; keys: Record<string, string>; hints: boolean; chatText: number }
 export const DEFAULTS: Settings = { sensitivity: 1, invert: false, fov: 72, bob: true, quality: "medium", volume: 0.8, effects: 0.8, ambience: 0.5, uiScale: 1, contrast: false, motion: true, shelfSide: "left", shelfWide: 268, keys: {}, hints: true, chatText: 1 };
 export const VERSION_OF_SETTINGS = 1;
