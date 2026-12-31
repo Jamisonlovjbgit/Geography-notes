@@ -23,7 +23,7 @@ export async function startServer(config: Config, options: { dev?: boolean; gate
   const http = createServer((req, res) => {
     const url = req.url ?? "/"; res.setHeader("x-content-type-options", "nosniff"); res.setHeader("referrer-policy", "strict-origin-when-cross-origin");
     if (url === "/healthz") { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ ok: true, islands: rooms.size, players: [...rooms.values()].reduce((n, r) => n + r.members.size, 0) })); return; }
-    if (url === "/config.json") { res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }); res.end(settings); return; }
+    if (url === "/config.json") { const origin = req.headers.origin; if (origin && config.origins.includes(origin)) { res.setHeader("access-control-allow-origin", origin); res.setHeader("vary", "Origin"); } res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }); res.end(settings); return; }
     if (options.gateway && url.startsWith("/supabase/")) { void options.gateway(req, res, url.slice(9)); return; }
     Promise.resolve(page(req, res)).catch(() => { if (!res.headersSent) res.writeHead(500); res.end(); });
   });

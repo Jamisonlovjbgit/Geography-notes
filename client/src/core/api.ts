@@ -1,12 +1,32 @@
 /** The one place that talks to Supabase. Everything that changes data is a checked database function. */
 import { createClient, type RealtimeChannel, type SupabaseClient } from "@supabase/supabase-js";
+import { Capacitor } from "@capacitor/core";
+import { backendHttpUrl, backendSocketUrl } from "./backend.ts";
 
-export interface Settings { env: string; supabaseUrl: string; supabaseKey: string; local: boolean }
+export interface Settings { env: string; supabaseUrl: string; supabaseKey: string; local: boolean; gameServerUrl: string | null }
 export class ApiError extends Error { hint: string; offline: boolean; constructor(message: string, hint: string, offline = false) { super(message); this.hint = hint; this.offline = offline; } }
 export let settings: Settings; export let db: SupabaseClient;
 
+function configuredGameServer(): string | null {
+  const value = import.meta.env.VITE_GAME_SERVER_URL?.trim();
+  if (!value) return null;
+  let url: URL;
+  try { url = new URL(value); } catch { throw new Error("VITE_GAME_SERVER_URL must be a public HTTPS server origin, such as https://game.example.com."); }
+  if (url.username || url.password || url.pathname !== "/" || url.search || url.hash) throw new Error("VITE_GAME_SERVER_URL must contain only the public server origin, with no path or credentials.");
+  if (url.protocol !== "https:" && (Capacitor.isNativePlatform() || !import.meta.env.DEV)) throw new Error("VITE_GAME_SERVER_URL must use HTTPS in production.");
+  return url.origin;
+}
+
+export function gameSocketUrl(path: "/play" | "/hub"): string {
+  const backend = settings?.gameServerUrl ?? null;
+  if (Capacitor.isNativePlatform() && !backend) throw new Error("Set VITE_GAME_SERVER_URL to your public HTTPS game server when building the Android app.");
+  return backendSocketUrl(path, backend, location.origin);
+}
+
 export async function connect(): Promise<void> {
-  const r = await fetch("/config.json"); if (!r.ok) throw new Error("The server did not answer."); settings = (await r.json()) as Settings; if (!settings.local && (!settings.supabaseUrl || !settings.supabaseKey)) throw new Error("This server has no Supabase address yet. See docs/SETUP.md.");
+  const gameServerUrl = configuredGameServer();
+  if (Capacitor.isNativePlatform() && !gameServerUrl) throw new Error("Set VITE_GAME_SERVER_URL to your public HTTPS game server when building the Android app.");
+  const r = await fetch(backendHttpUrl("/config.json", gameServerUrl, location.origin)); if (!r.ok) throw new Error("The server did not answer."); settings = { ...(await r.json() as Omit<Settings, "gameServerUrl">), gameServerUrl }; if (!settings.local && (!settings.supabaseUrl || !settings.supabaseKey)) throw new Error("This server has no Supabase address yet. See docs/SETUP.md.");
   db = createClient(settings.local ? `${location.origin}/supabase` : settings.supabaseUrl, settings.supabaseKey, { auth: { persistSession: true, storageKey: "gn-session", detectSessionInUrl: true } });
 }
 const plain = (e: { message?: string; hint?: string | null; code?: string }): ApiError => {

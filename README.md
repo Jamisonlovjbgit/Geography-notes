@@ -46,6 +46,7 @@ The browser end-to-end suite uses packaged Chromium and can take around twelve m
 | [Setup](docs/SETUP.md) | Local development, Supabase configuration and deployment |
 | [Architecture](docs/ARCHITECTURE.md) | Client, server, networking, persistence and scripting design |
 | [Plan](docs/PLAN.md) | Roadmap, engine choices, dependencies and risks |
+| [Android app](docs/SETUP.md#android-app) | Capacitor setup, public game-server URL and APK downloads |
 
 ## Deployment
 

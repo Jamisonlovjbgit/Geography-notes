@@ -1,5 +1,6 @@
 /** The live connection to the game server: joins one island, reconnects by itself, renews its pass. */
 import { VERSION, type ClientMessage, type Pose, type ServerMessage } from "../../../shared/net/protocol.ts";
+import { gameSocketUrl } from "./api.ts";
 
 export type Link = "off" | "joining" | "live" | "lost";
 export interface PlayOptions { ticket(island: string): Promise<string>; pose(): Pose; guest: string; onMessage(m: ServerMessage): void; onLink(l: Link): void; url?: string }
@@ -12,7 +13,7 @@ export class Play {
   leave(): void { this.epoch++; this.island = ""; for (const t of this.timers) clearTimeout(t); this.timers = []; const w = this.ws; this.ws = null; w?.close(); this.id = 0; this.set("off"); }
   private async open(epoch: number): Promise<void> {
     let ticket: string; try { ticket = await this.o.ticket(this.island); } catch { return this.again(epoch); } if (epoch !== this.epoch) return;
-    const ws = new WebSocket(this.o.url ?? `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/play`); this.ws = ws; let stop = false;
+    const ws = new WebSocket(this.o.url ?? gameSocketUrl("/play")); this.ws = ws; let stop = false;
     ws.onopen = () => ws.send(JSON.stringify({ t: "join", v: VERSION, ticket, pose: this.o.pose(), guest: this.o.guest } satisfies ClientMessage));
     ws.onmessage = (e) => {
       if (epoch !== this.epoch) return; const m = JSON.parse(String(e.data)) as ServerMessage;

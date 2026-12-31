@@ -11,12 +11,15 @@
     "dev": "node server/index.ts --dev",
     "dev:local": "node server/index.ts --dev --local",
     "build": "tsc --noEmit && vite build",
+    "cap:sync": "npm run build && cap sync android",
     "start": "node server/index.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "node tests/e2e/run.ts"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
     "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/commands": "^6.11.2",
     "@codemirror/lang-python": "^6.2.1",
@@ -45,6 +48,7 @@
     "yjs": "^13.6.33"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
     "@electric-sql/pglite": "^0.6.4",
     "@sparticuz/chromium": "^158.0.1",
     "@types/node": "^26.6.12",

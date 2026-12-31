@@ -1,5 +1,6 @@
 /** The connection to the hub: always on while signed in, whichever island you are on. Reconnects and renews by itself. */
 import { VERSION, type HubClientMessage, type HubServerMessage } from "../../../shared/net/protocol.ts";
+import { gameSocketUrl } from "./api.ts";
 
 export interface HubOptions { ticket(): Promise<string>; onMessage(m: HubServerMessage): void; onLink(live: boolean): void }
 export class HubLink {
@@ -11,7 +12,7 @@ export class HubLink {
   private clear(): void { for (const t of this.timers) clearTimeout(t); this.timers = []; }
   private async open(epoch: number): Promise<void> {
     let ticket: string; try { ticket = await this.o.ticket(); } catch { return this.again(epoch); } if (epoch !== this.epoch) return;
-    const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/hub`); this.ws = ws; let stop = false;
+    const ws = new WebSocket(gameSocketUrl("/hub")); this.ws = ws; let stop = false;
     ws.onopen = () => ws.send(JSON.stringify({ t: "join", v: VERSION, ticket } satisfies HubClientMessage));
     ws.onmessage = (e) => {
       if (epoch !== this.epoch) return; this.heard = Date.now(); const m = JSON.parse(String(e.data)) as HubServerMessage;

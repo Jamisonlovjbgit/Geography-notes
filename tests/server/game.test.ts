@@ -108,4 +108,14 @@ describe("setup", () => {
     expect((await post("/rest/v1/rpc/gn_start", { p_name: "Zed" }, up.body.access_token)).body.profile.name).toBe("Zed"); expect((await post("/rest/v1/rpc/gn_my_islands", {}, up.body.access_token.slice(0, -4) + "AAAA")).status).toBe(403);
     const cfg = await (await fetch(`${at}/config.json`)).text(); expect(cfg).not.toContain(secret); for (const p of ["/../package.json", "/%2e%2e/package.json", "/..%2f.env"]) expect((await fetch(at + p)).status).not.toBe(200);
   });
+  it("allows the configured Android origin to read public config, but not other origins", async () => {
+    const mobile = await startServer({ env: "production", port: 0, supabaseUrl: "https://x.supabase.co", supabaseKey: "sb_publishable_x", ticketSecret: "private", origins: ["https://localhost"] });
+    try {
+      const url = `http://localhost:${mobile.port}/config.json`;
+      const allowed = await fetch(url, { headers: { origin: "https://localhost" } });
+      expect(allowed.headers.get("access-control-allow-origin")).toBe("https://localhost");
+      const denied = await fetch(url, { headers: { origin: "https://not-the-app.example" } });
+      expect(denied.headers.get("access-control-allow-origin")).toBeNull();
+    } finally { await mobile.close(); }
+  });
 });

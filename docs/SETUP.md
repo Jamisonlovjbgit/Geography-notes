@@ -44,6 +44,14 @@ GN_ORIGINS=https://your.address npm start
 
 Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY`, `GN_TICKET_SECRET`, `GN_ENV=production`, and `GN_ORIGINS` in the host dashboard. The ticket secret is private and must never be committed. `GN_ORIGINS` should contain the exact HTTPS origin serving the game. Put HTTPS in front: pointer lock, microphones and installing as an app need it.
 
+## Android app
+
+The Android app is built from the same `dist` web client. Its WebView origin is local, so set the public game server origin at build time as `VITE_GAME_SERVER_URL` (for example, `https://game.example.com`). The Android app uses that server for `/config.json`, `/play` (WSS), and `/hub` (WSS); the normal web app keeps using its own origin unless this variable is explicitly set. This URL is public configuration, not a secret. Never put `GN_TICKET_SECRET` or Supabase secret/service-role keys in the app.
+
+The production server's `GN_ORIGINS` must allow `https://localhost` for Android WebSocket connections and the app's config request, alongside any browser site origins. The server sends CORS permission for `/config.json` only to origins already listed in `GN_ORIGINS`.
+
+The GitHub Actions Android workflow reads the repository Actions variable `VITE_GAME_SERVER_URL`. Create it under **Settings → Secrets and variables → Actions → Variables** with the public HTTPS origin before running the workflow. The workflow fails rather than producing a disconnected APK if the variable is missing. Run it from **Actions → Build Android APK → Run workflow**; download `geography-notes-debug-apk` from the completed run's **Artifacts** section.
+
 ## Tests
 
 | Command | Covers |
