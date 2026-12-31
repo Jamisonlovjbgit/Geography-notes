@@ -47,9 +47,10 @@ The browser end-to-end suite uses packaged Chromium and can take around twelve m
 | [Architecture](docs/ARCHITECTURE.md) | Client, server, networking, persistence and scripting design |
 | [Plan](docs/PLAN.md) | Roadmap, engine choices, dependencies and risks |
 | [Android app](docs/SETUP.md#android-app) | Capacitor setup, public game-server URL and APK downloads |
+| [Self-hosting](docs/SELF_HOSTING.md) | Run your own Docker-based game server |
 
 ## Deployment
 
-The production app runs as a Node.js server and needs a host that supports persistent WebSocket connections. See [deployment instructions](docs/SETUP.md#deployment).
+The production app runs as a Node.js server and needs a host that supports persistent WebSocket connections. See [deployment instructions](docs/SETUP.md#deployment) or the [Docker self-hosting guide](docs/SELF_HOSTING.md) to run your own server.
 
 **Security:** never commit your real `.env` file, Supabase secret/service-role keys, or the private `GN_TICKET_SECRET`. Configure private values in your hosting provider's environment settings.
