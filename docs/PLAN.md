@@ -21,7 +21,7 @@ What this costs: no native store builds, lower graphics ceiling than Unity, and 
 | 7 Building | Done; roads and paths are painted ground, not splines |
 | 8 Coding studio | Done |
 | 9 Multiplayer | Done; voice needs testing with real microphones |
-| 10 Social and discovery | Partly: no groups, clubs or guestbooks |
+| 10 Social and discovery | Partly: clubs are done; no groups or guestbooks |
 | 11 Developer toolkit | Mostly |
 | 12 Optimisation and polish | Started |
 
@@ -32,6 +32,6 @@ three (rendering), preact and signals (interface), yjs and ProseMirror (shared w
 ## Risks
 
 - **World generation is part of the save format.** Land edits are stored as differences from generated land, so changing the generator reshapes saved islands. A checksum test guards it.
-- **One game server process.** Everyone on an island must be on the same process. More than one needs routing by island id.
+- **One game server process.** Everyone on an island must be on the same process, and everyone in a club must share one hub. More than one needs routing by island id and one hub, or a relay between hubs.
 - **Scripts run on one player's computer** and stop briefly when that player leaves.
 - **Supabase's built-in email allows 2 messages an hour.** Set up SMTP before inviting people.

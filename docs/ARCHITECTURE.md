@@ -9,7 +9,8 @@ client/src/ui       panels
 shared/world        generation, land, catalog, collisions, walking, transforms, meshes
 shared/script       Python interpreter, runtime, node graphs, templates
 shared/net          every message between client and server
-server              HTTP, WebSocket rooms, tickets; server/local is the test database
+shared/chat         message text to a tree, mentions, link cards
+server              HTTP, WebSocket rooms, the clubs hub, tickets; server/local is the test database
 supabase            migrations and the account function
 ```
 
@@ -32,6 +33,16 @@ Undo compares before it acts: whatever someone else changed since is left alone.
 Movement is 15 small messages a second, only when something changed, and less often for people far away. It never touches the database. Newcomers get the last three minutes of changes on top of what they loaded, which covers anything not saved yet. After losing the connection, changes made meanwhile are sent on return.
 
 Documents are Yjs documents, merged on the server while open and stored with their merge state.
+
+## Clubs
+
+Clubs are not tied to an island. `core/clubs.ts` holds all state and actions, `ui/clubs.tsx` and `ui/clubparts.tsx` draw them. Messages are saved and read only through the `gn_club_*` functions, which check membership and role every time and leave out the words of people the reader has blocked.
+
+`/hub` is a second WebSocket, one per window, for what is not worth saving: who is online, who is typing, who is in a voice channel, voice signalling, and "something is new here" nudges. It never carries message text, so a forged nudge shows nothing the database would not. Its ticket (`gn_hub_ticket`) lists the clubs somebody is in and is renewed every few minutes and after joining or leaving. Without the hub, messages are still sent and are fetched every 45 seconds.
+
+Voice is peer to peer, as on islands, but equally loud for everyone. One microphone is used at a time: joining a club's voice channel turns island voice off, and the other way round.
+
+Message text becomes a small tree in `shared/chat/format.ts` and is drawn from that. It is never inserted as HTML.
 
 ## Scripts
 

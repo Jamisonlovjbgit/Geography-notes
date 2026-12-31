@@ -3,7 +3,7 @@ import { pad, settings } from "./state.ts";
 
 export const ACTIONS = {
   forward: ["KeyW", "Walk forward"], back: ["KeyS", "Walk back"], left: ["KeyA", "Walk left"], right: ["KeyD", "Walk right"], jump: ["Space", "Jump, swim up"], run: ["ShiftLeft", "Run"], crouch: ["KeyC", "Crouch, swim down"],
-  interact: ["KeyE", "Interact"], edit: ["Tab", "Open or close the editor"], shelf: ["KeyI", "Tool shelf"], tab: ["KeyT", "New tab"], map: ["KeyM", "Map"], journal: ["KeyJ", "Journal"], people: ["KeyP", "People"], chat: ["Enter", "Chat"], emote: ["KeyB", "Emotes"], view: ["KeyV", "Switch first and third person"], photo: ["KeyO", "Photo mode"], voice: ["KeyY", "Voice on or off"], menu: ["Escape", "Menu"], dev: ["F12", "Developer tools"], help: ["F1", "Controls"],
+  interact: ["KeyE", "Interact"], edit: ["Tab", "Open or close the editor"], shelf: ["KeyI", "Tool shelf"], tab: ["KeyT", "New tab"], map: ["KeyM", "Map"], journal: ["KeyJ", "Journal"], people: ["KeyP", "People"], clubs: ["KeyU", "Clubs"], chat: ["Enter", "Chat"], emote: ["KeyB", "Emotes"], view: ["KeyV", "Switch first and third person"], photo: ["KeyO", "Photo mode"], voice: ["KeyY", "Voice on or off"], menu: ["Escape", "Menu"], dev: ["F12", "Developer tools"], help: ["F1", "Controls"],
 } as const satisfies Record<string, readonly [string, string]>;
 export type Action = keyof typeof ACTIONS;
 export const keyOf = (a: Action): string => settings.value.keys[a] ?? ACTIONS[a][0];
@@ -19,7 +19,7 @@ export class Input {
     window.addEventListener("keydown", (e) => {
       if (typing(e.target)) return; pad.value = false; this.down.add(e.code); if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       for (const a of Object.keys(ACTIONS) as Action[]) if (keyOf(a) === e.code) { const h = this.handlers.get(a); if (h) { if (this.blocked() && a !== "menu" && a !== "dev") continue; e.preventDefault(); h(); } }
-      if (e.code === "Space" || e.code === "Tab") e.preventDefault();
+      if ((e.code === "Space" || e.code === "Tab") && !this.blocked()) e.preventDefault(); // panels need both for their buttons
     });
     window.addEventListener("keyup", (e) => this.down.delete(e.code)); window.addEventListener("blur", () => { this.down.clear(); this.touchHeld.clear(); }); document.addEventListener("focusin", () => { if (typing()) this.down.clear(); });
   }

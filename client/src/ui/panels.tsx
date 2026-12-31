@@ -13,12 +13,13 @@ import { PUBLIC_PLOTS, REGIONS } from "../../../shared/world/main.ts";
 import { dayOf, LANDMARKS, SPECIMENS, tasksOf } from "../../../shared/world/journal.ts";
 import { EMOTES, type Look } from "../../../shared/net/protocol.ts";
 import { LOOKS } from "../engine/avatars.ts";
-import { ago, Button, Choice, Empty, Field, Panel, Slider, Toggle, useLoad } from "./kit.tsx";
+import { ago, Button, Choice, Empty, Face, Field, Panel, Slider, Toggle, useLoad } from "./kit.tsx";
 import { loadIslands, saveTabs } from "./hud.tsx";
+import { news, waiting } from "../core/clubs.ts";
 import { placing, selection } from "../editor/editor.ts";
 import { cleanObject, type ObjectData } from "../../../shared/world/objects.ts";
 type P = { g: Game; close(): void };
-const face = (name: string, look?: Look | null) => <span class="face" style={{ background: typeof look?.shirt === "string" && /^#[0-9a-f]{6}$/i.test(look.shirt) ? look.shirt : "#4f8a86", color: look?.shirt === "#efe6d3" ? "#24302e" : "#fff" }}>{name[0]?.toUpperCase()}</span>;
+const face = (name: string, look?: Look | null) => <Face name={name} look={look} />;
 const go = async (g: Game, id: string, close: () => void) => { close(); if (await g.enter(id)) if (S.profile.value && id !== MAIN_ISLAND && S.islands.value.some((i) => i.id === id) && !S.tabs.value.some((t) => t.id === id)) await saveTabs([...S.tabs.value.map((t) => t.id), id]); };
 
 /** Seen from above: the real land, shaded. Used for maps and for previews of islands that do not exist yet. */
@@ -42,7 +43,7 @@ export function Explore({ g, close }: P) { const [q, find] = useState(""), [ask,
 
 export function Menu({ g, close }: P) {
   const h = S.here.value, own = h && !h.main && h.rank >= 4, me = S.profile.value, item = (icon: string, label: string, p: S.Panel, key?: Action) => <Button icon={icon} kind="quiet" onClick={() => g.show(p)} style={{ justifyContent: "flex-start", width: "100%" }}>{label}{key && <small style={{ marginLeft: ".5em" }}>{keyName(keyOf(key))}</small>}</Button>;
-  return <Panel title={h?.name ?? "Menu"} close={close}><div data-first tabIndex={-1} />{h && !h.main && <p><small>{h.rank === 5 ? "Your island." : `${h.ownerName}'s island. You are ${["", "a visitor", "an editor", "a builder", "a co-owner"][h.rank]}.`}</small></p>}<div class="cols"><div>{own && item("share", "Share and roles", "share")}{h && !h.main && h.rank >= 3 && item("clock", "Earlier versions", "history")}{item("map", "Map", "map", "map")}{item("compass", "Explore islands", "explore")}{item("layers", "My islands", "islands")}{item("save", "Creations", "library")}</div><div>{item("people", "People", "people", "people")}{item("book", "Journal", "journal", "journal")}{item("smile", "Emotes", "emote", "emote")}{item("camera", "Photo mode", "photo", "photo")}{me ? item("person", "Profile", "profile") : item("person", "Sign in", "account")}{item("settings", "Settings", "settings")}{item("help", "Controls", "help", "help")}</div></div>{h?.owner && h.owner !== S.user.value?.id && me && <div class="row wrap" style={{ marginTop: "1rem" }}><Report user={h.owner} name={h.ownerName ?? "the owner"} island={h.id} label="Report this island" /></div>}</Panel>;
+  return <Panel title={h?.name ?? "Menu"} close={close}><div data-first tabIndex={-1} />{h && !h.main && <p><small>{h.rank === 5 ? "Your island." : `${h.ownerName}'s island. You are ${["", "a visitor", "an editor", "a builder", "a co-owner"][h.rank]}.`}</small></p>}<Button icon="club" onClick={() => g.show("clubs")} style={{ width: "100%", justifyContent: "flex-start", marginBottom: ".7rem" }} data-entry="clubs">Clubs {waiting.value > 0 ? <i class="badge">{waiting.value}</i> : news.value && <i class="badge dot" />}<small style={{ marginLeft: ".5em" }}>{keyName(keyOf("clubs"))}</small></Button><div class="cols"><div>{own && item("share", "Share and roles", "share")}{h && !h.main && h.rank >= 3 && item("clock", "Earlier versions", "history")}{item("map", "Map", "map", "map")}{item("compass", "Explore islands", "explore")}{item("layers", "My islands", "islands")}{item("save", "Creations", "library")}</div><div>{item("people", "People", "people", "people")}{item("book", "Journal", "journal", "journal")}{item("smile", "Emotes", "emote", "emote")}{item("camera", "Photo mode", "photo", "photo")}{me ? item("person", "Profile", "profile") : item("person", "Sign in", "account")}{item("settings", "Settings", "settings")}{item("help", "Controls", "help", "help")}</div></div>{h?.owner && h.owner !== S.user.value?.id && me && <div class="row wrap" style={{ marginTop: "1rem" }}><Report user={h.owner} name={h.ownerName ?? "the owner"} island={h.id} label="Report this island" /></div>}</Panel>;
 }
 const AT: Record<string, string> = Object.fromEntries(REGIONS.map((r) => [r.name, r.name]));
 export function MapPanel({ g, close }: P) {

@@ -31,7 +31,7 @@ To replace the ticket secret, update that row, then `GN_TICKET_SECRET`, then res
 
 ## Deployment
 
-One Node process serves the built client, `/play` (WebSocket) and `/healthz`. Any host that runs Node and keeps WebSockets open will do.
+One Node process serves the built client, `/play` and `/hub` (WebSockets) and `/healthz`. Any host that runs Node and keeps WebSockets open will do.
 
 ```sh
 npm ci && npm run build
@@ -49,7 +49,7 @@ Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY`, `GN_TICKET_SECRET`, `GN_ENV=produc
 | Command | Covers |
 |---|---|
 | `npm run typecheck` | All TypeScript |
-| `npm test` | Rules, world generation, walking, scripts, autosave, undo, SQL permissions, game server |
-| `npm run test:e2e` | The real client in a browser with two players. About ten minutes without a graphics card |
+| `npm test` | Rules, world generation, walking, scripts, autosave, undo, SQL permissions, game server, clubs |
+| `npm run test:e2e` | The real client in a browser with two players. About twelve minutes without a graphics card |
 
 The browser test uses a packaged Chromium for Linux; set `CHROME_PATH` to use your own.
